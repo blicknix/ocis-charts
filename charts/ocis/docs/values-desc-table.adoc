@@ -684,6 +684,12 @@ a| [subs=-attributes]
 a| [subs=-attributes]
 `nil`
 | Realm that the users are in.
+| features.groupware.enabled
+a| [subs=-attributes]
++bool+
+a| [subs=-attributes]
+`false`
+| Enables ocis-groupware (CalDAV, CardDAV and the Calendar and Contacts apps in Web). See https://github.com/owncloud/ocis-groupware. Deploys the groupware service, registers its app in Web and, when `ingress.enabled` is true, creates an additional Ingress that routes the groupware paths to it. Only one replica is supported, since the service locks its data directory.
 | features.language.default
 a| [subs=-attributes]
 +string+
@@ -2449,6 +2455,174 @@ a| [subs=-attributes]
 `nil`
 | Per-service priorityClassName configuration. Overrides the default setting from `priorityClassName` if set.
 | services.groups.resources
+a| [subs=-attributes]
++object+
+a| [subs=-attributes]
+`{}`
+| Per-service resources configuration. Overrides the default setting from `resources` if set.
+| services.groupware
+a| [subs=-attributes]
++object+
+a| [subs=-attributes]
+see detailed service configuration options below
+| GROUPWARE service (ocis-groupware). Only deployed when `features.groupware.enabled` is true.
+| services.groupware.affinity
+a| [subs=-attributes]
++object+
+a| [subs=-attributes]
+`{}`
+| Per-service affinity.
+| services.groupware.config.appPasswordMaxLifetime
+a| [subs=-attributes]
++string+
+a| [subs=-attributes]
+`nil`
+| Maximum lifetime of app passwords, as a Go duration (minimum 24h). Uses the service default (4320h) if empty.
+| services.groupware.config.compatPaths
+a| [subs=-attributes]
++bool+
+a| [subs=-attributes]
+`false`
+| Also serve the classic ownCloud DAV layout below `/remote.php/dav/` (principals, addressbooks, calendars) and route those paths to groupware in the generated Ingress.
+| services.groupware.config.identityMaxAge
+a| [subs=-attributes]
++string+
+a| [subs=-attributes]
+`nil`
+| Lifetime of an identity lease for app passwords, as a Go duration. `0` disables it. Uses the service default (720h) if empty.
+| services.groupware.config.legacyTokenSecretRef
+a| [subs=-attributes]
++string+
+a| [subs=-attributes]
+`nil`
+| Name of an existing secret with the key `legacy-token-secret` holding the classic ownCloud instance secret. Only needed to accept tokens imported from a classic ownCloud server.
+| services.groupware.config.ocisUrl
+a| [subs=-attributes]
++string+
+a| [subs=-attributes]
+`nil`
+| Base URL of the oCIS Graph API that groupware uses to look up users and groups. Defaults to `https://<externalDomain>`.
+| services.groupware.config.oidcAudience
+a| [subs=-attributes]
++string+
+a| [subs=-attributes]
+`nil`
+| Comma-separated OIDC client IDs accepted in the `aud` or `azp` claim of access tokens. Defaults to `services.web.config.oidc.webClientID`. `*` disables the check.
+| services.groupware.config.trustedProxies
+a| [subs=-attributes]
++string+
+a| [subs=-attributes]
+`nil`
+| Comma-separated IPs or CIDRs of trusted reverse proxies, used to determine the client IP for rate limiting.
+| services.groupware.extraLabels
+a| [subs=-attributes]
++object+
+a| [subs=-attributes]
+`{}`
+| Per-service custom labels.
+| services.groupware.image.pullPolicy
+a| [subs=-attributes]
++string+
+a| [subs=-attributes]
+`nil`
+| Image pull policy. Uses `image.pullPolicy` if unset.
+| services.groupware.image.repository
+a| [subs=-attributes]
++string+
+a| [subs=-attributes]
+`"owncloud/ocis-groupware"`
+| Image repository.
+| services.groupware.image.sha
+a| [subs=-attributes]
++string+
+a| [subs=-attributes]
+`nil`
+| Image SHA or digest.
+| services.groupware.image.tag
+a| [subs=-attributes]
++string+
+a| [subs=-attributes]
+`"0.1.0"`
+| Image tag.
+| services.groupware.nodeSelector
+a| [subs=-attributes]
++object+
+a| [subs=-attributes]
+`{}`
+| Per-service nodeSelector configuration. Overrides the default setting from `nodeSelector` if set.
+| services.groupware.persistence
+a| [subs=-attributes]
++object+
+a| [subs=-attributes]
+see detailed persistence configuration options below
+| Persistence settings for the groupware data directory.
+| services.groupware.persistence.accessModes
+a| [subs=-attributes]
++list+
+a| [subs=-attributes]
+`["ReadWriteOnce"]`
+| Persistent volume access modes.
+| services.groupware.persistence.annotations
+a| [subs=-attributes]
++object+
+a| [subs=-attributes]
+`{}`
+| Groupware persistent volume annotations.
+| services.groupware.persistence.chownInitContainer
+a| [subs=-attributes]
++bool+
+a| [subs=-attributes]
+`false`
+| Enables an initContainer that changes ownership of the groupware volume. The initContainer runs as root and is unnecessary when the storage driver applies the pod fsGroup.
+| services.groupware.persistence.claimName
+a| [subs=-attributes]
++string+
+a| [subs=-attributes]
+`nil`
+| Custom name for the groupware PVC instead of the generated name.
+| services.groupware.persistence.enabled
+a| [subs=-attributes]
++bool+
+a| [subs=-attributes]
+`true`
+| Enables persistence for calendars, address books and app passwords. Disabling this causes groupware data loss when the groupware pod is terminated.
+| services.groupware.persistence.existingClaim
+a| [subs=-attributes]
++string+
+a| [subs=-attributes]
+`nil`
+| Existing PersistentVolumeClaim used for groupware persistence.
+| services.groupware.persistence.finalizers
+a| [subs=-attributes]
++list+
+a| [subs=-attributes]
+`["kubernetes.io/pvc-protection"]`
+| Groupware persistent volume finalizers.
+| services.groupware.persistence.selectorLabels
+a| [subs=-attributes]
++object+
+a| [subs=-attributes]
+`{}`
+| Groupware persistent volume selector labels.
+| services.groupware.persistence.size
+a| [subs=-attributes]
++string+
+a| [subs=-attributes]
+`"5Gi"`
+| Size of the groupware persistent volume.
+| services.groupware.persistence.storageClassName
+a| [subs=-attributes]
++string+
+a| [subs=-attributes]
+`nil`
+| Storage class used by the groupware PVC. Uses the default storage class if unset.
+| services.groupware.priorityClassName
+a| [subs=-attributes]
++string+
+a| [subs=-attributes]
+`nil`
+| Per-service priorityClassName configuration. Overrides the default setting from `priorityClassName` if set.
+| services.groupware.resources
 a| [subs=-attributes]
 +object+
 a| [subs=-attributes]

@@ -32,3 +32,8 @@ data:
         apps:
           {{- toYaml . | nindent 10 }}
         {{- end }}
+        {{- if .Values.features.groupware.enabled }}
+        external_apps:
+          - id: organizer
+            path: /web/groupware.js
+        {{- end }}

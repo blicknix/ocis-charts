@@ -1,0 +1,59 @@
+{{- if and .Values.ingress.enabled .Values.features.groupware.enabled -}}
+{{- include "ocis.basicServiceTemplates" (dict "scope" . "appName" "appNameGroupware" "appNameSuffix" "") -}}
+{{- /*
+  Routes the ocis-groupware paths, see https://github.com/owncloud/ocis-groupware/blob/main/docs/routing.md.
+  An Ingress has no regular expressions, so the Graph paths are listed one by one.
+  Prefix matches whole path segments and wins over the "/" rule of the oCIS Ingress on the same host.
+  Routing through the oCIS proxy is not supported upstream (it intercepts REPORT requests).
+*/ -}}
+{{- $exact := list "/dav" "/dav/" "/.well-known/caldav" "/.well-known/carddav" -}}
+{{- $prefix := list "/dav/calendars/" "/dav/addressbooks/" "/dav/principals/"
+      "/graph/v1.0/me/calendar" "/graph/v1.0/me/calendars" "/graph/v1.0/me/calendarView"
+      "/graph/v1.0/me/events" "/graph/v1.0/me/contact" "/graph/v1.0/me/contacts"
+      "/graph/v1.0/me/contactFolders" "/groupware/" "/web/" -}}
+{{- if .Values.services.groupware.config.compatPaths -}}
+{{- $prefix = concat $prefix (list "/remote.php/dav/principals/" "/remote.php/dav/addressbooks/" "/remote.php/dav/calendars/") -}}
+{{- end -}}
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+{{ include "ocis.metadata" . }}
+{{- if .Values.ingress.labels }}
+{{ toYaml .Values.ingress.labels | indent 4 }}
+{{- end }}
+  {{- if .Values.ingress.annotations }}
+  annotations:
+    {{- range $key, $value := .Values.ingress.annotations }}
+    {{ $key }}: {{ tpl $value $ | quote }}
+    {{- end }}
+  {{- end }}
+spec:
+  {{- if .Values.ingress.ingressClassName }}
+  ingressClassName: {{ .Values.ingress.ingressClassName }}
+  {{- end }}
+{{- if .Values.ingress.tls }}
+  tls:
+{{ tpl (toYaml .Values.ingress.tls) $ | indent 4 }}
+{{- end }}
+  rules:
+    - host: "{{ .Values.externalDomain }}"
+      http:
+        paths:
+          {{- range $exact }}
+          - path: {{ . }}
+            pathType: Exact
+            backend:
+              service:
+                name: {{ $.appName }}
+                port:
+                  number: 8080
+          {{- end }}
+          {{- range $prefix }}
+          - path: {{ . }}
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ $.appName }}
+                port:
+                  number: 8080
+          {{- end }}
+{{- end }}

@@ -1437,6 +1437,18 @@ features:
     # @schema
     # -- Duration in seconds for which an MFA session remains valid before re-authentication is required.
     sessionDuration: 3600
+  # Groupware (calendar and contacts) settings.
+  groupware:
+    # @schema
+    # type: boolean
+    # required: true
+    # @schema
+    # -- Enables ocis-groupware (CalDAV, CardDAV and the Calendar and Contacts apps in Web).
+    # See https://github.com/owncloud/ocis-groupware.
+    # Deploys the groupware service, registers its app in Web and, when `ingress.enabled` is true,
+    # creates an additional Ingress that routes the groupware paths to it.
+    # Only one replica is supported, since the service locks its data directory.
+    enabled: false
   # Vault storage settings.
   vault:
     # @schema
@@ -3020,6 +3032,179 @@ services:
       # required: false
       # @schema
       # -- Image pull policy
+      pullPolicy:
+
+  # -- GROUPWARE service (ocis-groupware). Only deployed when `features.groupware.enabled` is true.
+  # @default -- see detailed service configuration options below
+  groupware:
+    config:
+      # @schema
+      # type: [string, null]
+      # required: false
+      # @schema
+      # -- Base URL of the oCIS Graph API that groupware uses to look up users and groups.
+      # Defaults to `https://<externalDomain>`.
+      ocisUrl:
+      # @schema
+      # type: [string, null]
+      # required: false
+      # @schema
+      # -- Comma-separated OIDC client IDs accepted in the `aud` or `azp` claim of access tokens.
+      # Defaults to `services.web.config.oidc.webClientID`. `*` disables the check.
+      oidcAudience:
+      # @schema
+      # type: boolean
+      # required: true
+      # @schema
+      # -- Also serve the classic ownCloud DAV layout below `/remote.php/dav/` (principals, addressbooks, calendars)
+      # and route those paths to groupware in the generated Ingress.
+      compatPaths: false
+      # @schema
+      # type: [string, null]
+      # required: false
+      # @schema
+      # -- Lifetime of an identity lease for app passwords, as a Go duration. `0` disables it. Uses the service default (720h) if empty.
+      identityMaxAge:
+      # @schema
+      # type: [string, null]
+      # required: false
+      # @schema
+      # -- Maximum lifetime of app passwords, as a Go duration (minimum 24h). Uses the service default (4320h) if empty.
+      appPasswordMaxLifetime:
+      # @schema
+      # type: [string, null]
+      # required: false
+      # @schema
+      # -- Comma-separated IPs or CIDRs of trusted reverse proxies, used to determine the client IP for rate limiting.
+      trustedProxies:
+      # @schema
+      # type: [string, null]
+      # required: false
+      # @schema
+      # -- Name of an existing secret with the key `legacy-token-secret` holding the classic ownCloud instance secret.
+      # Only needed to accept tokens imported from a classic ownCloud server.
+      legacyTokenSecretRef:
+    # -- Persistence settings for the groupware data directory.
+    # @default -- see detailed persistence configuration options below
+    persistence:
+      # @schema
+      # type: boolean
+      # required: true
+      # @schema
+      # -- Enables persistence for calendars, address books and app passwords.
+      # Disabling this causes groupware data loss when the groupware pod is terminated.
+      enabled: true
+      # @schema
+      # type: boolean
+      # required: true
+      # @schema
+      # -- Enables an initContainer that changes ownership of the groupware volume.
+      # The initContainer runs as root and is unnecessary when the storage driver applies the pod fsGroup.
+      chownInitContainer: false
+      # @schema
+      # type: [string, null]
+      # required: false
+      # @schema
+      # -- Storage class used by the groupware PVC. Uses the default storage class if unset.
+      storageClassName:
+      # @schema
+      # type: array
+      # items:
+      #   enum:
+      #     - ReadWriteOnce
+      #     - ReadOnlyMany
+      #     - ReadWriteMany
+      #     - ReadWriteOncePod
+      # required: true
+      # @schema
+      # -- Persistent volume access modes.
+      accessModes:
+        - ReadWriteOnce
+      # @schema
+      # type: string
+      # required: true
+      # @schema
+      # -- Size of the groupware persistent volume.
+      size: 5Gi
+      # @schema
+      # $ref: schema/templates.json#/annotationsTemplate
+      # @schema
+      # -- Groupware persistent volume annotations.
+      annotations: {}
+      # @schema
+      # $ref: schema/templates.json#/finalizersTemplate
+      # @schema
+      # -- Groupware persistent volume finalizers.
+      finalizers:
+        - kubernetes.io/pvc-protection
+      # @schema
+      # $ref: schema/templates.json#/labelsTemplate
+      # @schema
+      # -- Groupware persistent volume selector labels.
+      selectorLabels: {}
+      # @schema
+      # type: [string, null]
+      # required: false
+      # @schema
+      # -- Custom name for the groupware PVC instead of the generated name.
+      claimName:
+      # @schema
+      # type: [string, null]
+      # required: false
+      # @schema
+      # -- Existing PersistentVolumeClaim used for groupware persistence.
+      existingClaim:
+    # @schema
+    # $ref: schema/templates.json#/resourcesTemplate
+    # @schema
+    # -- Per-service resources configuration. Overrides the default setting from `resources` if set.
+    resources: {}
+    # @schema
+    # $ref: schema/templates.json#/labelsTemplate
+    # @schema
+    # -- Per-service nodeSelector configuration. Overrides the default setting from `nodeSelector` if set.
+    nodeSelector: {}
+    # @schema
+    # type: [string, null]
+    # required: false
+    # @schema
+    # -- Per-service priorityClassName configuration. Overrides the default setting from `priorityClassName` if set.
+    priorityClassName:
+    # @schema
+    # $ref: schema/templates.json#/affinityTemplate
+    # @schema
+    # -- Per-service affinity.
+    affinity: {}
+    # @schema
+    # $ref: schema/templates.json#/labelsTemplate
+    # @schema
+    # -- Per-service custom labels.
+    extraLabels: {}
+    # Groupware image configuration. Groupware is not part of the oCIS image, so the global `image` settings do not apply.
+    image:
+      # @schema
+      # type: string
+      # required: true
+      # @schema
+      # -- Image repository.
+      repository: owncloud/ocis-groupware
+      # @schema
+      # type: string
+      # required: true
+      # @schema
+      # -- Image tag.
+      tag: 0.1.0
+      # @schema
+      # type: [string, null]
+      # required: false
+      # @schema
+      # -- Image SHA or digest.
+      sha:
+      # @schema
+      # type: [string, null]
+      # required: false
+      # @schema
+      # -- Image pull policy. Uses `image.pullPolicy` if unset.
       pullPolicy:
 
   # -- GROUPS service.

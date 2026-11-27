@@ -1523,6 +1523,24 @@
           "title": "gdprReport",
           "type": "object"
         },
+        "groupware": {
+          "additionalProperties": false,
+          "description": "Groupware (calendar and contacts) settings.",
+          "properties": {
+            "enabled": {
+              "default": false,
+              "description": "Enables ocis-groupware (CalDAV, CardDAV and the Calendar and Contacts apps in Web).\nSee https://github.com/owncloud/ocis-groupware.\nDeploys the groupware service, registers its app in Web and, when `ingress.enabled` is true,\ncreates an additional Ingress that routes the groupware paths to it.\nOnly one replica is supported, since the service locks its data directory.",
+              "required": [],
+              "title": "enabled",
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "enabled"
+          ],
+          "title": "groupware",
+          "type": "object"
+        },
         "language": {
           "additionalProperties": false,
           "description": "Language related settings",
@@ -2022,6 +2040,7 @@
         "roles",
         "quotas",
         "mfa",
+        "groupware",
         "vault",
         "virusscan",
         "policies",
@@ -6088,6 +6107,340 @@
             "image"
           ],
           "title": "groups",
+          "type": "object"
+        },
+        "groupware": {
+          "additionalProperties": false,
+          "description": "GROUPWARE service (ocis-groupware). Only deployed when `features.groupware.enabled` is true.",
+          "properties": {
+            "affinity": {
+              "additionalProperties": true,
+              "description": "Per-service affinity.",
+              "required": [],
+              "title": "affinity",
+              "type": "object"
+            },
+            "config": {
+              "additionalProperties": false,
+              "properties": {
+                "appPasswordMaxLifetime": {
+                  "default": "",
+                  "description": "Maximum lifetime of app passwords, as a Go duration (minimum 24h). Uses the service default (4320h) if empty.",
+                  "required": [],
+                  "title": "appPasswordMaxLifetime",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "compatPaths": {
+                  "default": false,
+                  "description": "Also serve the classic ownCloud DAV layout below `/remote.php/dav/` (principals, addressbooks, calendars)\nand route those paths to groupware in the generated Ingress.",
+                  "required": [],
+                  "title": "compatPaths",
+                  "type": "boolean"
+                },
+                "identityMaxAge": {
+                  "default": "",
+                  "description": "Lifetime of an identity lease for app passwords, as a Go duration. `0` disables it. Uses the service default (720h) if empty.",
+                  "required": [],
+                  "title": "identityMaxAge",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "legacyTokenSecretRef": {
+                  "default": "",
+                  "description": "Name of an existing secret with the key `legacy-token-secret` holding the classic ownCloud instance secret.\nOnly needed to accept tokens imported from a classic ownCloud server.",
+                  "required": [],
+                  "title": "legacyTokenSecretRef",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "ocisUrl": {
+                  "default": "",
+                  "description": "Base URL of the oCIS Graph API that groupware uses to look up users and groups.\nDefaults to `https://\u003cexternalDomain\u003e`.",
+                  "required": [],
+                  "title": "ocisUrl",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "oidcAudience": {
+                  "default": "",
+                  "description": "Comma-separated OIDC client IDs accepted in the `aud` or `azp` claim of access tokens.\nDefaults to `services.web.config.oidc.webClientID`. `*` disables the check.",
+                  "required": [],
+                  "title": "oidcAudience",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "trustedProxies": {
+                  "default": "",
+                  "description": "Comma-separated IPs or CIDRs of trusted reverse proxies, used to determine the client IP for rate limiting.",
+                  "required": [],
+                  "title": "trustedProxies",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "compatPaths"
+              ],
+              "title": "config",
+              "type": "object"
+            },
+            "extraLabels": {
+              "additionalProperties": false,
+              "description": "Per-service custom labels.",
+              "patternProperties": {
+                ".*": {
+                  "required": [],
+                  "type": "string"
+                }
+              },
+              "required": [],
+              "title": "extraLabels",
+              "type": "object"
+            },
+            "image": {
+              "additionalProperties": false,
+              "description": "Groupware image configuration. Groupware is not part of the oCIS image, so the global `image` settings do not apply.",
+              "properties": {
+                "pullPolicy": {
+                  "default": "",
+                  "description": "Image pull policy. Uses `image.pullPolicy` if unset.",
+                  "required": [],
+                  "title": "pullPolicy",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "repository": {
+                  "default": "owncloud/ocis-groupware",
+                  "description": "Image repository.",
+                  "required": [],
+                  "title": "repository",
+                  "type": "string"
+                },
+                "sha": {
+                  "default": "",
+                  "description": "Image SHA or digest.",
+                  "required": [],
+                  "title": "sha",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "tag": {
+                  "default": "0.1.0",
+                  "description": "Image tag.",
+                  "required": [],
+                  "title": "tag",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "repository",
+                "tag"
+              ],
+              "title": "image",
+              "type": "object"
+            },
+            "nodeSelector": {
+              "additionalProperties": false,
+              "description": "Per-service nodeSelector configuration. Overrides the default setting from `nodeSelector` if set.",
+              "patternProperties": {
+                ".*": {
+                  "required": [],
+                  "type": "string"
+                }
+              },
+              "required": [],
+              "title": "nodeSelector",
+              "type": "object"
+            },
+            "persistence": {
+              "additionalProperties": false,
+              "description": "Persistence settings for the groupware data directory.",
+              "properties": {
+                "accessModes": {
+                  "description": "Persistent volume access modes.",
+                  "items": {
+                    "enum": [
+                      "ReadWriteOnce",
+                      "ReadOnlyMany",
+                      "ReadWriteMany",
+                      "ReadWriteOncePod"
+                    ],
+                    "required": []
+                  },
+                  "required": [],
+                  "title": "accessModes",
+                  "type": "array"
+                },
+                "annotations": {
+                  "additionalProperties": false,
+                  "description": "Groupware persistent volume annotations.",
+                  "patternProperties": {
+                    ".*": {
+                      "required": [],
+                      "type": "string"
+                    }
+                  },
+                  "required": [],
+                  "title": "annotations",
+                  "type": "object"
+                },
+                "chownInitContainer": {
+                  "default": false,
+                  "description": "Enables an initContainer that changes ownership of the groupware volume.\nThe initContainer runs as root and is unnecessary when the storage driver applies the pod fsGroup.",
+                  "required": [],
+                  "title": "chownInitContainer",
+                  "type": "boolean"
+                },
+                "claimName": {
+                  "default": "",
+                  "description": "Custom name for the groupware PVC instead of the generated name.",
+                  "required": [],
+                  "title": "claimName",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "enabled": {
+                  "default": true,
+                  "description": "Enables persistence for calendars, address books and app passwords.\nDisabling this causes groupware data loss when the groupware pod is terminated.",
+                  "required": [],
+                  "title": "enabled",
+                  "type": "boolean"
+                },
+                "existingClaim": {
+                  "default": "",
+                  "description": "Existing PersistentVolumeClaim used for groupware persistence.",
+                  "required": [],
+                  "title": "existingClaim",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "finalizers": {
+                  "description": "Groupware persistent volume finalizers.",
+                  "items": {
+                    "required": [],
+                    "type": "string"
+                  },
+                  "required": [],
+                  "title": "finalizers",
+                  "type": "array"
+                },
+                "selectorLabels": {
+                  "additionalProperties": false,
+                  "description": "Groupware persistent volume selector labels.",
+                  "patternProperties": {
+                    ".*": {
+                      "required": [],
+                      "type": "string"
+                    }
+                  },
+                  "required": [],
+                  "title": "selectorLabels",
+                  "type": "object"
+                },
+                "size": {
+                  "default": "5Gi",
+                  "description": "Size of the groupware persistent volume.",
+                  "required": [],
+                  "title": "size",
+                  "type": "string"
+                },
+                "storageClassName": {
+                  "default": "",
+                  "description": "Storage class used by the groupware PVC. Uses the default storage class if unset.",
+                  "required": [],
+                  "title": "storageClassName",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "enabled",
+                "chownInitContainer",
+                "accessModes",
+                "size"
+              ],
+              "title": "persistence",
+              "type": "object"
+            },
+            "priorityClassName": {
+              "default": "",
+              "description": "Per-service priorityClassName configuration. Overrides the default setting from `priorityClassName` if set.",
+              "required": [],
+              "title": "priorityClassName",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "resources": {
+              "additionalProperties": false,
+              "description": "Per-service resources configuration. Overrides the default setting from `resources` if set.",
+              "properties": {
+                "limits": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "cpu": {
+                      "required": [],
+                      "type": "string"
+                    },
+                    "memory": {
+                      "required": [],
+                      "type": "string"
+                    }
+                  },
+                  "required": [],
+                  "type": "object"
+                },
+                "requests": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "cpu": {
+                      "required": [],
+                      "type": "string"
+                    },
+                    "memory": {
+                      "required": [],
+                      "type": "string"
+                    }
+                  },
+                  "required": [],
+                  "type": "object"
+                }
+              },
+              "required": [],
+              "title": "resources",
+              "type": "object"
+            }
+          },
+          "required": [
+            "config",
+            "persistence",
+            "image"
+          ],
+          "title": "groupware",
           "type": "object"
         },
         "idm": {
@@ -13409,6 +13762,7 @@
         "frontend",
         "gateway",
         "graph",
+        "groupware",
         "groups",
         "idm",
         "idp",

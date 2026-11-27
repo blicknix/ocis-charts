@@ -46,6 +46,7 @@ Adds the app names to the scope and set the name of the app based on the input p
   {{- $_ := set .scope "appNameFrontend" "frontend" -}}
   {{- $_ := set .scope "appNameGateway" "gateway" -}}
   {{- $_ := set .scope "appNameGraph" "graph" -}}
+  {{- $_ := set .scope "appNameGroupware" "groupware" -}}
   {{- $_ := set .scope "appNameGroups" "groups" -}}
   {{- $_ := set .scope "appNameIdm" "idm" -}}
   {{- $_ := set .scope "appNameIdp" "idp" -}}

@@ -69,8 +69,9 @@ kubectl -n {{ .Release.Namespace }} get secrets/{{ .Values.secretRefs.adminUserS
 {{- $storageusersVaultUnpersisted := and .Values.features.vault.enabled (not .Values.services.storageusersvault.persistence.enabled) -}}
 {{- $ocmUnpersisted := not .Values.services.ocm.persistence.enabled -}}
 {{- $authAppUnpersisted := not .Values.services.authapp.persistence.enabled -}}
+{{- $groupwareUnpersisted := and .Values.features.groupware.enabled (not .Values.services.groupware.persistence.enabled) -}}
 
-{{ if or $storagesystemUnpersisted $webUnpersisted $storageusersUnpersisted $storageusersVaultUnpersisted $idmUnpersisted $searchUnpersisted $natsUnpersisted $ocmUnpersisted }}
+{{ if or $storagesystemUnpersisted $webUnpersisted $storageusersUnpersisted $storageusersVaultUnpersisted $groupwareUnpersisted $idmUnpersisted $searchUnpersisted $natsUnpersisted $ocmUnpersisted }}
 #################################################################################
 ######   WARNING: Persistence is disabled for some services.                #####
 ######   You will lose your data when a service's pod is terminated.        #####
@@ -81,6 +82,9 @@ kubectl -n {{ .Release.Namespace }} get secrets/{{ .Values.secretRefs.adminUserS
 {{- end }}
 {{- if $storageusersVaultUnpersisted }}
 ######     - storageusersvault                                              #####
+{{- end }}
+{{- if $groupwareUnpersisted }}
+######     - groupware                                                      #####
 {{- end }}
 {{- if $storagesystemUnpersisted }}
 ######     - storagesystem                                                  #####
@@ -103,6 +107,15 @@ kubectl -n {{ .Release.Namespace }} get secrets/{{ .Values.secretRefs.adminUserS
 {{- if $authAppUnpersisted }}
 ######     - authApp                                                        #####
 {{- end }}
+#################################################################################
+{{- end }}
+
+{{- if and .Values.features.groupware.enabled (not .Values.ingress.enabled) }}
+#################################################################################
+######   WARNING: Groupware is enabled but `ingress.enabled` is false.      #####
+######   Route the groupware paths (/dav, /.well-known/caldav, ...) to the  #####
+######   `groupware` service yourself, see                                  #####
+######   https://github.com/owncloud/ocis-groupware/blob/main/docs/routing.md
 #################################################################################
 {{- end }}
 

@@ -1,0 +1,37 @@
+{{- if and .Values.features.groupware.enabled .Values.services.groupware.persistence.enabled (not .Values.services.groupware.persistence.existingClaim) }}
+{{- include "ocis.basicServiceTemplates" (dict "scope" . "appName" "appNameGroupware" "appNameSuffix" "") -}}
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ include "ocis.persistence.dataVolumeName" . }}
+  namespace: {{ template "ocis.namespace" . }}
+  labels:
+    {{- include "ocis.labels" . | nindent 4 }}
+    {{- with .Values.backup.pvcLabels }}
+    {{ toYaml . | nindent 4 }}
+    {{- end }}
+  {{- with .Values.services.groupware.persistence.annotations }}
+  annotations:
+{{ toYaml . | indent 4 }}
+  {{- end }}
+  {{- with .Values.services.groupware.persistence.finalizers }}
+  finalizers:
+{{ toYaml . | indent 4 }}
+  {{- end }}
+spec:
+  accessModes:
+    {{- range .Values.services.groupware.persistence.accessModes }}
+    - {{ . | quote }}
+    {{- end }}
+  resources:
+    requests:
+      storage: {{ .Values.services.groupware.persistence.size | quote }}
+  {{- if .Values.services.groupware.persistence.storageClassName }}
+  storageClassName: {{ .Values.services.groupware.persistence.storageClassName }}
+  {{- end }}
+  {{- with .Values.services.groupware.persistence.selectorLabels }}
+  selector:
+    matchLabels:
+{{ toYaml . | indent 6 }}
+  {{- end }}
+{{- end }}

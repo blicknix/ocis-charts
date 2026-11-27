@@ -54,6 +54,8 @@ features:
     sessionDuration: 7200
   vault:
     enabled: true
+  groupware:
+    enabled: true
   emailNotifications:
     enabled: true
   sharing:
@@ -245,6 +247,18 @@ services:
                     values:
                       - storageusers
               topologyKey: "kubernetes.io/hostname"
+
+  groupware:
+    config:
+      compatPaths: true
+      trustedProxies: 10.0.0.0/8
+      legacyTokenSecretRef: groupware-legacy-token
+    persistence:
+      enabled: true
+      storageClassName: default-storage
+      size: 10Gi
+      annotations:
+        helm.sh/resource-policy: keep
 
   storageusersvault:
     podDisruptionBudget:
