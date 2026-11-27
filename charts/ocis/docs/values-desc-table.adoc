@@ -2626,8 +2626,8 @@ a| [subs=-attributes]
 a| [subs=-attributes]
 +object+
 a| [subs=-attributes]
-`{}`
-| Per-service resources configuration. Overrides the default setting from `resources` if set.
+`{"limits":{"memory":"512Mi"},"requests":{"cpu":"50m","memory":"64Mi"}}`
+| Per-service resources configuration. Overrides the default setting from `resources` if set. Defaults follow the ocis-groupware upstream chart: a small CPU and memory request, a memory limit and no CPU limit. Set to `null` to use the global `resources` instead.
 | services.idm
 a| [subs=-attributes]
 +object+

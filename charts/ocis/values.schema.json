@@ -6397,7 +6397,7 @@
             },
             "resources": {
               "additionalProperties": false,
-              "description": "Per-service resources configuration. Overrides the default setting from `resources` if set.",
+              "description": "Per-service resources configuration. Overrides the default setting from `resources` if set.\nDefaults follow the ocis-groupware upstream chart: a small CPU and memory request, a memory limit and no CPU limit.\nSet to `null` to use the global `resources` instead.",
               "properties": {
                 "limits": {
                   "additionalProperties": false,

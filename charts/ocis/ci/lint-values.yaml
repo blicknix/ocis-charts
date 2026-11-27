@@ -253,6 +253,8 @@ services:
       compatPaths: true
       trustedProxies: 10.0.0.0/8
       legacyTokenSecretRef: groupware-legacy-token
+    # fall back to the global resources
+    resources: null
     persistence:
       enabled: true
       storageClassName: default-storage

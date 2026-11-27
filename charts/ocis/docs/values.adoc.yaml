@@ -3158,7 +3158,14 @@ services:
     # $ref: schema/templates.json#/resourcesTemplate
     # @schema
     # -- Per-service resources configuration. Overrides the default setting from `resources` if set.
-    resources: {}
+    # Defaults follow the ocis-groupware upstream chart: a small CPU and memory request, a memory limit and no CPU limit.
+    # Set to `null` to use the global `resources` instead.
+    resources:
+      requests:
+        cpu: 50m
+        memory: 64Mi
+      limits:
+        memory: 512Mi
     # @schema
     # $ref: schema/templates.json#/labelsTemplate
     # @schema
